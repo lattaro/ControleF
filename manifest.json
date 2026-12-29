@@ -1,0 +1,16 @@
+{
+  "name": "Finanças 2027",
+  "short_name": "Finanças 27",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2C352D",
+  "theme_color": "#2C352D",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
