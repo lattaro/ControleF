@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="pt-BR">
+
+  
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Controle Financeiro 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .field { width:100%; border:1px solid #d1d5db; border-radius:.75rem; padding:.7rem .85rem; background:white; color:#111827; outline:none; }
+    .dark .field { border-color:#374151; background:#111827; color:#f3f4f6; }
+    .field:focus { border-color:#6366f1; box-shadow:0 0 0 3px #6366f122; }
+    .btn { border-radius:.75rem; padding:.7rem 1rem; font-weight:600; transition:.15s; }
+    .btn-primary { background:#4f46e5; color:white; } .btn-primary:hover { background:#4338ca; }
+    .btn-muted { background:#e5e7eb; color:#111827; } .dark .btn-muted { background:#374151; color:#f3f4f6; }
+    .tab { padding:.65rem .9rem; border-radius:.7rem; white-space:nowrap; font-weight:600; color:#6b7280; }
+    .tab.active { background:#4f46e5; color:white; }
+    .card { border:1px solid #e5e7eb; border-radius:1rem; background:white; }
+    .dark .card { border-color:#273449; background:#111827; }
+    .label { display:block; font-size:.82rem; font-weight:600; margin-bottom:.4rem; color:#6b7280; }
+    .dark .label { color:#9ca3af; }
+
+    /* Editorial Minimalista Quente — somente apresentação visual */
+    :root {
+      --editorial-page: #F7F5F0;
+      --editorial-card: #EFECE4;
+      --editorial-ink: #242925;
+      --editorial-muted: #6E736D;
+      --editorial-moss: #2C352D;
+      --editorial-sage: #3F5243;
+      --editorial-line: #E2DDD2;
+      --cor-receita: #1B5E3A;
+      --cor-despesa: #9B2C2C;
+    }
+    html, body {
+      background-color: var(--editorial-page) !important;
+      color: var(--editorial-ink) !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+    body, body * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .text-2xl, .text-3xl, .text-4xl, .text-5xl {
+      font-family: 'Playfair Display', serif !important;
+      color: var(--editorial-ink);
+    }
+    .card, article.card, section.card {
+      background-color: var(--editorial-card) !important;
+      border: none !important;
+      border-radius: 16px !important;
+      color: var(--editorial-ink) !important;
+      box-shadow: 0 1px 2px rgba(36,41,37,.04) !important;
+    }
+    /* Neutraliza variantes dark/coloridas para evitar contraste texto/fundo incorreto */
+    .dark body, .dark html { background-color: var(--editorial-page) !important; color: var(--editorial-ink) !important; }
+    .dark .card, .dark article.card { background-color: var(--editorial-card) !important; color: var(--editorial-ink) !important; border: none !important; }
+    .dark .text-white, .dark .text-slate-100, .dark .text-slate-200, .dark .text-gray-100, .dark .text-gray-200 { color: var(--editorial-ink) !important; }
+    .text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600 { color: var(--editorial-muted) !important; }
+    .field {
+      background-color: #FBFAF7 !important;
+      color: var(--editorial-ink) !important;
+      border: 1px solid var(--editorial-line) !important;
+      border-radius: 12px !important;
+    }
+    .dark .field { background-color: #FBFAF7 !important; color: var(--editorial-ink) !important; border-color: var(--editorial-line) !important; }
+    .btn-primary { background-color: var(--editorial-moss) !important; color: var(--editorial-page) !important; }
+    .btn-muted { background-color: #DED9CF !important; color: var(--editorial-ink) !important; }
+    .tab { color: var(--editorial-muted) !important; }
+    .tab.active { background-color: var(--editorial-moss) !important; color: var(--editorial-page) !important; }
+    #kpi-result-card {
+      background-color: var(--editorial-moss) !important;
+      color: var(--editorial-page) !important;
+      border: none !important;
+      border-radius: 16px !important;
+    }
+    #kpi-result-card, #kpi-result-card * {
+      color: var(--editorial-page) !important;
+    }
+    #kpi-result {
+      font-family: 'Playfair Display', serif !important;
+      font-size: 2.25rem !important;
+      line-height: 1.15 !important;
+      font-weight: 600 !important;
+    }
+    /* Indicadores bancários na barra de KPIs */
+    .grid.grid-cols-1.sm\:grid-cols-3 > div:nth-child(1) {
+      border-left: 4px solid #6B21A8 !important;
+      padding-left: 12px !important;
+    }
+    .grid.grid-cols-1.sm\:grid-cols-3 > div:nth-child(2) {
+      border-left: 4px solid #C2410C !important;
+      padding-left: 12px !important;
+    }
+    #kpi-itau-balance { color: #1E3A8A !important; }
+    /* Base editorial: gráfico ocupa 70%, Top 5 ocupa 30%; gráfico primeiro à esquerda */
+    section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 {
+      display: grid !important;
+      grid-template-columns: minmax(0, 72%) minmax(0, 28%) !important;
+      gap: 16px !important;
+    }
+    section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(1) { order: 2; }
+    section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(2) { order: 1; }
+    section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(2) {
+      grid-column: 1;
+    }
+    section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(1) {
+      grid-column: 2;
+    }
+    .editorial-header-icon { background-color: #2C352D !important; }
+    #kpi-revenues, #kpi-expenses { font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 700 !important; }
+    #kpi-revenues { color: var(--cor-receita) !important; }
+    #kpi-expenses { color: var(--cor-despesa) !important; }
+    #top-expenses-list { display: flex !important; flex-direction: column; gap: .35rem !important; }
+    #top-expenses-list > * { border-bottom: 1px solid var(--editorial-line); padding-bottom: .35rem; }
+    #top-expenses-list > *:last-child { border-bottom: 0; padding-bottom: 0; }
+    #category-chart-container { min-height: 240px; }
+    #top-expenses-list .expense-rank { flex: 0 0 1.35rem; font-variant-numeric: tabular-nums; }
+    #top-expenses-list .expense-name { min-width: 0; flex: 1; }
+    #top-expenses-list .expense-value { flex: 0 0 auto; }
+    @media (max-width: 767px) {
+      section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(1),
+      section#financial-view > .grid.grid-cols-1.lg\:grid-cols-2.gap-4 > article:nth-child(2) {
+        grid-column: 1;
+      }
+    }
+
+
+    /* Ajustes pontuais: cabeçalho, títulos dos KPIs e grid inferior */
+    #appView > header.editorial-top-header {
+      background-color: #EFECE4 !important;
+      border-bottom: 1px solid #E2DDD2 !important;
+    }
+    .editorial-revenue-title { color: var(--cor-receita) !important; font-weight: 600 !important; }
+    .editorial-expense-title { color: var(--cor-despesa) !important; font-weight: 600 !important; }
+    .editorial-lower-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 1.5rem !important;
+    }
+    @media (min-width: 1024px) {
+      .editorial-lower-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+      }
+      .editorial-lower-grid > article:first-child { grid-column: span 8 / span 8 !important; }
+      .editorial-lower-grid > article:last-child { grid-column: span 4 / span 4 !important; }
+    }
+    /* Paleta global de receitas/despesas: prevalece sobre classes Tailwind antigas */
+    .text-red-500, .text-red-600, .text-rose-500, .text-rose-600 {
+      color: var(--cor-despesa) !important;
+    }
+    .text-green-500, .text-green-600, .text-emerald-500, .text-emerald-600 {
+      color: var(--cor-receita) !important;
+    }
+  #wealthHero::before, #wealthHero::after { content: none !important; display: none !important; }
+  #wealthHero > *:not(#wealthHeroLeft):not(#wealthHeroRight) { display: none !important; }
+  
+/* Consistent moss-green focus treatment for form controls */
+input:focus, select:focus {
+  outline: none !important;
+  border-color: #2C352D !important;
+  box-shadow: 0 0 0 2px rgba(44, 53, 45, 0.18) !important;
+}
+
+:root {
+  --bg-page: #F7F5F0;
+  --bg-card: #EFECE4;
+  --text-main: #242925;
+  --text-muted: #6E736D;
+  --cor-receita: #1B5E3A;
+  --cor-despesa: #9B2C2C;
+  --bar-chart: #3F5243;
+  --editorial-page: var(--bg-page);
+  --editorial-card: var(--bg-card);
+  --editorial-ink: var(--text-main);
+  --editorial-muted: var(--text-muted);
+}
+html.dark, body.dark {
+  --bg-page: #161917;
+  --bg-card: #202421;
+  --text-main: #F2EFE9;
+  --text-muted: #9CA39D;
+  --cor-receita: #6EE7B7;
+  --cor-despesa: #FCA5A5;
+  --bar-chart: #84A58B;
+  --editorial-page: var(--bg-page);
+  --editorial-card: var(--bg-card);
+  --editorial-ink: var(--text-main);
+  --editorial-muted: var(--text-muted);
+}
+html,body{background-color:var(--bg-page);color:var(--text-main);}
+.card,.panel,.table-container{background-color:var(--bg-card);color:var(--text-main);}
+.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600{color:var(--text-muted)!important;}
+html.dark #kpi-result-card,html.dark #annualResultCard,html.dark #wealthHero{background-color:#2C352D!important;border:1px solid #3F4D41!important;}
+table thead{background:rgba(110,115,109,.07)!important;color:var(--text-muted)!important;}
+html.dark table thead{background:rgba(156,163,157,.08)!important;color:var(--text-muted)!important;}
+table thead th{color:var(--text-muted)!important;}
+a.edit-link,.action-edit,button.edit-action{color:var(--text-main)!important;text-decoration:underline;text-decoration-color:rgba(110,115,109,.45);text-underline-offset:2px;}
+html.dark a.edit-link,html.dark .action-edit,html.dark button.edit-action{text-decoration-color:rgba(156,163,157,.5);}
+
+html, body { background-color: var(--bg-page) !important; color: var(--text-main) !important; }
+body { background-color: var(--bg-page) !important; }
+.card, .panel, .table-container, header, #appView header, #loginView .card {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+}
+html.dark .card, body.dark .card,
+html.dark .panel, body.dark .panel,
+html.dark .table-container, body.dark .table-container,
+html.dark header, body.dark header {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+}
+
+/* Dark theme: targeted contrast fixes */
+html.dark header, body.dark header {
+  background-color: var(--bg-card) !important;
+}
+html.dark #kpi-result-card,
+body.dark #kpi-result-card,
+html.dark #annualResultCard,
+body.dark #annualResultCard,
+html.dark #wealthHero,
+body.dark #wealthHero {
+  background-color: #2C352D !important;
+  border: 1px solid #3F4D41 !important;
+}
+html.dark #kpi-result-card *,
+body.dark #kpi-result-card *,
+html.dark #annualResultCard *,
+body.dark #annualResultCard *,
+html.dark #wealthHero *,
+body.dark #wealthHero * {
+  color: #F2EFE9 !important;
+}
+html.dark #nubankValue, body.dark #nubankValue,
+html.dark #itauValue, body.dark #itauValue,
+html.dark #cardSpendValue, body.dark #cardSpendValue,
+html.dark .nubank-value, body.dark .nubank-value,
+html.dark .itau-value, body.dark .itau-value,
+html.dark .card-spend-value, body.dark .card-spend-value {
+  color: var(--text-main) !important;
+}
+html.dark .month-nav button, body.dark .month-nav button,
+html.dark #monthSelector button, body.dark #monthSelector button {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+}
+html.dark .month-nav button.active, body.dark .month-nav button.active,
+html.dark #monthSelector button.active, body.dark #monthSelector button.active,
+html.dark button.month-active, body.dark button.month-active {
+  background-color: #2C352D !important;
+  color: #F2EFE9 !important;
+}
+html.dark a.edit-link, body.dark a.edit-link,
+html.dark .action-edit, body.dark .action-edit,
+html.dark button.edit-action, body.dark button.edit-action {
+  color: var(--text-main) !important;
+  opacity: 0.85;
+}
+
+/* Precisely targeted dark-mode fixes for remaining controls */
+html.dark header, body.dark header {
+  background-color: #202421 !important;
+  border-bottom: 1px solid #2E3430 !important;
+}
+html.dark #logoutBtn, body.dark #logoutBtn,
+html.dark #themeToggle, body.dark #themeToggle {
+  background-color: #2C352D !important;
+  color: #F2EFE9 !important;
+}
+html.dark #nubankValue, body.dark #nubankValue,
+html.dark #itauValue, body.dark #itauValue,
+html.dark #cardSpendValue, body.dark #cardSpendValue {
+  color: #F2EFE9 !important;
+}
+html.dark #monthSelector, body.dark #monthSelector,
+html.dark #monthSelector .month-label, body.dark #monthSelector .month-label,
+html.dark #monthSelector button.month-current, body.dark #monthSelector button.month-current {
+  color: #F2EFE9 !important;
+}
+html.dark #monthSelector button.month-prev, body.dark #monthSelector button.month-prev,
+html.dark #monthSelector button.month-next, body.dark #monthSelector button.month-next {
+  background-color: #202421 !important;
+  color: #F2EFE9 !important;
+}
+.dark button.text-blue-600, .dark a.text-blue-600, .dark .text-blue-600 {
+  color: #D6D3CD !important;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<style id="correcao-dark-mode-final">
+  /* 1. Barra superior (.editorial-top-header) */
+  .dark .editorial-top-header,
+  html.dark .editorial-top-header,
+  body.dark .editorial-top-header {
+    background-color: #202421 !important;
+    border-bottom: 1px solid #2E3430 !important;
+    color: #F2EFE9 !important;
+  }
+  .dark .editorial-top-header h1,
+  .dark .editorial-top-header button,
+  .dark .editorial-top-header span {
+    color: #F2EFE9 !important;
+  }
+
+  /* 2. Valores reais de Nubank, Itaú e Total Gasto no Cartão */
+  .dark #kpi-nubank-balance,
+  .dark #kpi-itau-balance,
+  .dark #kpi-card,
+  html.dark #kpi-nubank-balance,
+  html.dark #kpi-itau-balance,
+  html.dark #kpi-card {
+    color: #F2EFE9 !important;
+  }
+
+  /* 3. Seletor de mês (< Janeiro 2027 >) com IDs reais */
+  .dark #currentMonthTab,
+  html.dark #currentMonthTab {
+    background-color: #2C352D !important;
+    color: #F2EFE9 !important;
+  }
+  .dark #prevMonthBtn,
+  .dark #nextMonthBtn,
+  html.dark #prevMonthBtn,
+  html.dark #nextMonthBtn {
+    background-color: #202421 !important;
+    color: #F2EFE9 !important;
+    border: 1px solid #353B37 !important;
+  }
+
+  /* 4. Botão/Link 'Editar' nas tabelas */
+  .dark .text-blue-600,
+  .dark .text-blue-500,
+  .dark button[onclick*="edit"],
+  .dark button[data-action="edit"] {
+    color: #D6D3CD !important;
+  }
+  .dark #appView > header,
+  .dark header.editorial-top-header,
+  html.dark body #appView header.editorial-top-header {
+    background-color: #202421 !important;
+    border-bottom-color: #2E3430 !important;
+  }
+  /* 5. Campos de formulário (inputs, selects e textareas) no modo escuro */
+  .dark input:not([type="checkbox"]),
+  .dark select,
+  .dark textarea {
+    background-color: #161917 !important;
+    color: #F2EFE9 !important;
+    border-color: #353B37 !important;
+    color-scheme: dark;
+  }
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #7D837E !important;
+  }
+
+  /* 6. Aba ativa no menu (Lançamentos / Balanço Anual / Patrimônio) */
+  .dark #tabs .tab.active,
+  .dark .tab.active {
+    background-color: #2C352D !important;
+    color: #F2EFE9 !important;
+  }
+
+  /* 7. Botões de ação (Salvar, Limpar, + Categoria e botão de tema no topo) */
+  .dark #themeBtn,
+  .dark .btn-muted {
+    background-color: #2C352D !important;
+    color: #F2EFE9 !important;
+    border-color: #3F4D41 !important;
+  }
+  .dark button[type="submit"],
+  .dark .btn-primary {
+    background-color: #3F5243 !important;
+    color: #F2EFE9 !important;
+  }
+  /* Força fundo escuro em todos os dropdowns (<select>) e suas opções */
+    html.dark select,
+  body.dark select,
+  .dark select.field,
+  .dark #appView select {
+    background-color: #161917 !important;
+    background-image: none !important;
+    color: #F2EFE9 !important;
+    border-color: #353B37 !important;
+  }
+  .dark select option {
+    background-color: #202421 !important;
+    color: #F2EFE9 !important;
+  }
+  /* 8. Corrige verde e vermelho escuros no Balanço Anual e na coluna Resultado no modo escuro */
+  .dark [style*="#1B5E3A"],
+  .dark #annualRevenues,
+  .dark #annual-revenues,
+  .dark .text-\[\#1B5E3A\] {
+    color: #6EE7B7 !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  .dark [style*="#9B2C2C"],
+  .dark #annualExpenses,
+  .dark #annual-expenses,
+  .dark .text-\[\#9B2C2C\] {
+    color: #FCA5A5 !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  /* 9. Corrige a caixa de texto 'Previsão manual anual (RN19)' no modo escuro */
+  .dark textarea,
+  html.dark textarea,
+  body.dark textarea,
+  .dark #annualForecast,
+  .dark #annual-forecast {
+    background-color: #161917 !important;
+    color: #F2EFE9 !important;
+    border-color: #353B37 !important;
+  }
+  /* 10. Polimento final da aba Patrimônio no Modo Escuro */
+  /* Corrige valores zerados invisíveis e o subtítulo 'Total atual' */
+  .dark #assetsPanel p,
+  .dark #assetsPanel td,
+  .dark [id*="asset"] td,
+  .dark .text-slate-700,
+  .dark .text-slate-600 {
+    color: #D6D3CD !important;
+  }
+
+  /* Mantém os rendimentos positivos em verde-menta claro (inclusive no rodapé Total do patrimônio) */
+  .dark #assetsPanel tfoot td:nth-child(3),
+  .dark #assetsPanel .text-emerald-700,
+  .dark #assetsPanel [style*="rgb(27, 94, 58)"] {
+    color: #6EE7B7 !important;
+  }
+
+  /* Suaviza o trilho branco das mini barras de Participação (%) no modo escuro */
+  .dark #assetsPanel .bg-slate-200,
+  .dark #assetsPanel .bg-gray-200,
+  .dark #assetsPanel [style*="background-color: #E2DDD2"],
+  .dark #assetsPanel [style*="background-color: rgb(226, 221, 210)"] {
+    background-color: #2E3430 !important;
+  }
+
+</style>
+
+
+
+
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-7 shadow-sm">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="rounded-xl bg-indigo-600 p-3 text-white"><i data-lucide="wallet"></i></div>
+        <div><h1 class="text-2xl font-bold">Controle Financeiro</h1><p class="text-sm text-slate-500">Ano financeiro 2027</p></div>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div><label class="label" for="loginEmail">E-mail</label><input id="loginEmail" type="email" class="field" required autocomplete="email"></div>
+        <div><label class="label" for="loginPassword">Senha</label><input id="loginPassword" type="password" class="field" required autocomplete="current-password"></div>
+        <button class="btn btn-primary w-full" type="submit" id="loginBtn">Entrar</button>
+        <p id="loginMsg" class="text-sm text-rose-600 dark:text-rose-400"></p>
+      </form>
+      <p class="mt-4 text-xs text-slate-500">A autenticação e os dados são gerenciados pelo Supabase.</p>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden">
+    <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur editorial-top-header">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="bg-indigo-600 text-white p-2.5 rounded-xl editorial-header-icon"><i data-lucide="wallet"></i></div>
+          <div class="min-w-0"><h1 class="font-bold text-lg sm:text-xl truncate">Controle Financeiro 2027</h1><p id="userEmail" class="text-xs text-slate-500 truncate"></p></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeBtn" class="btn btn-muted p-2.5" title="Alternar tema"><i data-lucide="sun-moon"></i></button>
+          <button id="logoutBtn" class="btn btn-muted flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Sair</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6">
+      <div class="flex flex-col gap-3 mb-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-xl font-bold">Visão financeira</h2>
+          <span class="text-xs text-slate-500">Dados sincronizados na nuvem</span>
+        </div>
+        <nav id="tabs" class="flex flex-wrap items-center gap-2 pb-1">
+          <div class="flex items-center gap-1">
+            <button id="prevMonthBtn" class="btn btn-muted p-2" type="button" aria-label="Mês anterior" title="Mês anterior">&lt;</button>
+            <button class="tab active" data-tab="month" id="currentMonthTab">Janeiro 2027</button>
+            <button id="nextMonthBtn" class="btn btn-muted p-2" type="button" aria-label="Próximo mês" title="Próximo mês">&gt;</button>
+          </div>
+          <button class="tab" data-tab="launches">Lançamentos</button>
+          <button class="tab" data-tab="annual">Balanço Anual 2027</button>
+          <button class="tab" data-tab="assets">Patrimônio</button>
+        </nav>
+      </div>
+
+      <div id="notice" class="hidden mb-4 rounded-xl px-4 py-3 text-sm"></div>
+
+      <section id="monthPanel" class="space-y-6">
+
+        <section id="monthly-dashboard" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="card p-3 sm:p-4 bg-white border border-slate-200 shadow-sm"><p class="text-sm font-medium text-emerald-600 editorial-revenue-title">Total de Receitas</p><p id="kpi-revenues" class="mt-1.5 text-2xl font-bold text-emerald-600">R$ 0,00</p></article>
+            <article class="card p-3 sm:p-4 bg-white border border-slate-200 shadow-sm"><p class="text-sm font-medium text-rose-600 editorial-expense-title">Total de Despesas</p><p id="kpi-expenses" class="mt-1.5 text-2xl font-bold text-rose-600">R$ 0,00</p></article>
+            <article id="kpi-result-card" class="card p-3 sm:p-4 bg-white border border-slate-200 shadow-sm"><p class="text-sm font-medium text-slate-600">Resultado Financeiro</p><p id="kpi-result" class="mt-1.5 text-2xl font-bold text-slate-800">R$ 0,00</p><p id="kpi-result-variation" class="mt-1 text-xs text-slate-500">Sem dados anteriores</p></article>
+          </div>
+          <div class="card bg-white border border-slate-200 shadow-sm px-3 py-2.5 sm:px-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+              <div class="py-2 sm:py-0 sm:px-4 first:sm:pl-0"><p class="text-xs text-slate-500">Nubank</p><p id="kpi-nubank-balance" class="mt-0.5 text-lg font-semibold text-slate-800">R$ 0,00</p></div>
+              <div class="py-2 sm:py-0 sm:px-4"><p class="text-xs text-slate-500">Itaú</p><p id="kpi-itau-balance" class="mt-0.5 text-lg font-semibold text-slate-800">R$ 0,00</p></div>
+              <div class="py-2 sm:py-0 sm:px-4 last:sm:pr-0"><p class="text-xs text-slate-500">Total Gasto no Cartão</p><p id="kpi-card" class="mt-0.5 text-lg font-semibold text-slate-800">R$ 0,00</p></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="card p-4"><p class="text-sm text-slate-500">Resultado do mês anterior</p><p id="kpi-previous" class="mt-2 text-xl font-semibold">—</p></article>
+            <article class="card p-4"><p class="text-sm text-slate-500">Variação mensal (R$)</p><p id="kpi-monthly-variation" class="mt-2 text-xl font-semibold">—</p></article>
+            <article class="card p-4"><p class="text-sm text-slate-500">Comparação com Jan/2027</p><p id="kpi-january-variation" class="mt-2 text-xl font-semibold">—</p><p id="kpi-january-percent" class="text-sm text-slate-500">—</p></article>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 editorial-lower-grid">
+            <article class="card p-4 lg:col-span-8"><h3 class="font-semibold mb-3">Distribuição por categoria</h3><div id="category-chart-container" class="relative w-full" style="height:240px"><canvas id="category-donut"></canvas></div></article>
+            <article class="card p-4 lg:col-span-4"><h3 class="font-semibold mb-3">Top 5 Maiores Despesas do Mês</h3><div id="top-expenses-list" class="space-y-3"><p class="text-sm text-slate-500">Sem despesas no mês.</p></div></article>
+          </div>
+          <div id="monthly-alerts" class="space-y-2"></div>
+        </section>
+
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"><h3 class="font-bold text-lg">Despesas do mês</h3><span id="expenseTotal" class="font-bold text-indigo-600 dark:text-indigo-400" style="color: var(--cor-despesa) !important;">R$ 0,00</span></div>
+          <div class="overflow-x-auto" style="max-height: 460px; overflow-y: auto;"><table class="w-full text-sm min-w-[720px]"><thead class="bg-slate-100 dark:bg-slate-800 text-slate-500"><tr><th class="text-left p-3">Data</th><th class="text-left p-3">Descrição</th><th class="text-left p-3">Categoria</th><th class="text-right p-3">Valor</th><th class="p-3">Status</th><th class="p-3">Cartão</th><th class="p-3">Ações</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+        </div>
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"><h3 class="font-bold text-lg">Receitas do mês</h3><span id="revenueTotal" class="font-bold text-emerald-600">R$ 0,00</span></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm min-w-[650px]"><thead class="bg-slate-100 dark:bg-slate-800 text-slate-500"><tr><th class="text-left p-3">Data</th><th class="text-left p-3">Descrição</th><th class="text-left p-3">Tipo</th><th class="text-left p-3">Fonte</th><th class="text-right p-3">Valor</th><th class="p-3">Status</th><th class="p-3">Ações</th></tr></thead><tbody id="revenueRows"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="launchesPanel" class="hidden space-y-5">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-lg">Lançar despesa</h3><i data-lucide="receipt" style="color:#9B2C2C"></i></div>
+            <form id="expenseForm" class="flex flex-col justify-between gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input type="hidden" id="expenseId">
+              <div class="sm:col-span-2"><label class="label">Descrição</label><input id="expenseDescription" class="field" required maxlength="200"></div>
+              <div>
+                <label class="label">Categoria</label>
+                <div class="flex gap-2 items-center">
+                  <select id="expenseCategory" class="field flex-1"><option value="">Sem categoria</option></select>
+                  <button type="button" id="toggleNewCategory" class="btn btn-muted px-3" aria-label="Criar categoria" title="Criar categoria">+</button>
+                </div>
+                <div id="newCategoryFields" class="hidden mt-2 flex gap-2">
+                  <input id="newCategoryName" class="field !py-2" placeholder="Nome da categoria" maxlength="80" aria-label="Nome da categoria">
+                  <button type="button" id="addCategoryBtn" class="btn btn-muted whitespace-nowrap">Adicionar</button>
+                </div>
+              </div>
+              <div><label class="label">Valor (R$)</label><input id="expenseAmount" class="field" type="number" min="0" step=".01" required></div>
+              <div><label class="label">Data</label><input id="expenseDate" class="field" type="date"></div>
+              <div><label class="label">Status</label><div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 h-11"><button type="button" id="expenseScheduledBtn" class="flex-1 text-sm font-semibold" onclick="setStatus(false)">Agendado</button><button type="button" id="expensePaidBtn" class="flex-1 text-sm font-semibold" onclick="setStatus(true)">Pago</button></div></div>
+              <div class="sm:col-span-2"><label class="flex items-center gap-3 text-sm font-medium"><input id="expenseCard" type="checkbox" class="w-4 h-4 accent-indigo-600" style="accent-color:#2C352D;"> Compra no Cartão</label></div>
+              <div class="sm:col-span-2">
+<label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" id="expenseRecurring" style="accent-color:#2C352D;"> Despesa recorrente (repetir mensalmente)</label>
+<div id="recurrenceFields" class="hidden mt-3 rounded-xl p-3" style="background-color:rgba(44,53,45,0.04);">
+<label class="label" for="recurrenceCount">Quantidade de lançamentos (incluindo este)</label>
+<input type="number" id="recurrenceCount" class="field" min="2" max="120" step="1" value="12">
+<p class="text-xs text-slate-500 mt-1">As ocorrências serão mensais. Se o vencimento cair no sábado ou domingo, será antecipado para sexta-feira.</p>
+</div></div><div id="installmentFields" class="hidden rounded-xl" style="border-left:none;background-color:rgba(44,53,45,0.04);border-radius:12px;">
+                <div><label class="label">Parcela atual</label><input id="installmentCurrent" class="field" type="number" min="1" step="1" value="1"></div>
+                <div><label class="label">Total de parcelas</label><input id="installmentTotal" class="field" type="number" min="1" step="1" value="1"></div>
+                <div class="flex items-end"><p class="text-xs text-slate-500 pb-2">Ex.: parcela 4 de 6. As parcelas restantes serão lançadas nos meses seguintes.</p></div>
+              </div>
+              <div><label id="expenseAccountLabel" class="label">Conta corrente</label><select id="expenseAccount" class="field"><option value="">Selecione a conta</option></select></div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-auto pt-4"><button class="btn btn-primary" type="submit"><i data-lucide="save" class="inline w-4 h-4 mr-1"></i>Salvar despesa</button><button type="button" id="expenseCancel" class="btn btn-muted">Limpar</button></div>
+            </form>
+          </div>
+
+          <div class="card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-lg">Lançar receita</h3><i data-lucide="trending-up" style="color:#1B5E3A"></i></div>
+            <form id="revenueForm" class="flex flex-col gap-4 flex-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <input type="hidden" id="revenueId">
+              <div class="sm:col-span-2"><label class="label">Descrição</label><input id="revenueDescription" class="field" required maxlength="200"></div>
+              <div><label class="label">Tipo</label><input id="revenueType" class="field" placeholder="Ex.: Salário" maxlength="100"></div>
+              <div><label class="label">Fonte</label><input id="revenueSource" class="field" placeholder="Ex.: Empresa" maxlength="150"></div>
+              <div><label class="label">Valor (R$)</label><input id="revenueAmount" class="field" type="number" min="0" step=".01" required></div>
+              <div><label class="label">Data</label><input id="revenueDate" class="field" type="date"></div>
+              <div><label class="label">Conta Corrente</label><select id="revenueAccount" class="field" required><option value="">Selecione a conta</option></select></div>
+              <div><label class="label">Status</label><input type="hidden" id="revenueStatus" value="Agendado"><div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 h-11"><button type="button" id="revenueScheduledBtn" class="flex-1 text-sm font-semibold" onclick="setRevenueStatus('Agendado')">Agendado</button><button type="button" id="revenueReceivedBtn" class="flex-1 text-sm font-semibold" onclick="setRevenueStatus('Pago')">Recebido</button></div></div>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-auto pt-4"><button class="btn btn-primary" type="submit"><i data-lucide="save" class="inline w-4 h-4 mr-1"></i>Salvar receita</button><button type="button" id="revenueCancel" class="btn btn-muted">Limpar</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card p-5"><h3 class="font-bold text-lg mb-3">Pagamento de fatura</h3><form id="cardBillForm" class="space-y-3"><input id="cardBillName" class="field" placeholder="Cartão / fatura (ex.: Nubank)" required><input id="cardBillAmount" class="field" type="number" min=".01" step=".01" placeholder="Valor pago (R$)" required><input id="cardBillDate" class="field" type="date" required><select id="cardBillAccount" class="field" required><option value="">Conta corrente usada</option></select><button class="btn btn-primary w-full" type="submit">Registrar pagamento da fatura</button></form><p class="text-xs text-slate-500 mt-2">As compras no cartão não debitam a conta corrente individualmente; o débito ocorre aqui, ao pagar a fatura.</p></div>
+        <details class="card p-5 mt-4">
+          <summary class="font-bold text-lg cursor-pointer">Gerenciar contas correntes</summary>
+          <form id="accountForm" class="space-y-3 mt-4"><input id="accountName" class="field" placeholder="Nome da conta (ex.: Itaú CC)" required><input id="accountInitial" class="field" type="number" min="0" step=".01" placeholder="Saldo inicial (R$)" required><button class="btn btn-primary w-full" type="submit">Cadastrar conta</button></form>
+          <div id="accountBalances" class="mt-4 space-y-2 text-sm"></div>
+        </details>
+
+      </section>
+
+      <section id="annualPanel" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card p-5 rounded-2xl" style="border-left:none !important"><p class="label" style="color:#1B5E3A">Receitas do ano</p><p id="annualRevenue" class="text-2xl font-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:#1B5E3A">R$ 0,00</p></div>
+          <div class="card p-5 rounded-2xl" style="border-left:none !important"><p class="label" style="color:#9B2C2C">Despesas do ano</p><p id="annualExpense" class="text-2xl font-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:#9B2C2C">R$ 0,00</p></div>
+          <div id="annualResultCard" class="card p-5 rounded-2xl" style="background-color:#2C352D !important;color:#F7F5F0 !important;border-left:none !important"><p class="label" style="color:#F7F5F0 !important">Resultado anual</p><p id="annualResult" class="text-2xl font-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:#F7F5F0 !important">R$ 0,00</p></div>
+        </div>
+        <div class="card p-5"><h3 class="font-bold text-lg mb-3">Evolução mensal</h3><div class="relative" style="height:240px"><canvas id="annualChart"></canvas></div></div>
+        <div class="card overflow-hidden"><div class="p-4"><h3 class="font-bold text-lg">Resumo mensal</h3></div><div class="overflow-x-auto"><table class="w-full min-w-[600px] text-sm"><thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="px-3 py-2 text-left">Mês</th><th class="px-3 py-2 text-right">Receitas</th><th class="px-3 py-2 text-right">Despesas</th><th class="px-3 py-2 text-right">Resultado</th><th class="px-3 py-2 text-right">Total</th></tr></thead><tbody id="annualRows"></tbody></table></div></div>
+        <div class="card p-5"><h3 class="font-bold text-lg mb-2">Previsão manual anual </h3><p class="text-sm text-slate-500 mb-3">Registre observações, metas e previsões para 2027.</p><textarea id="annualNotes" class="field min-h-32" placeholder="Metas, observações e previsões para o ano..."></textarea></div>
+      </section>
+
+      <section id="assetsPanel" class="hidden space-y-5">
+        <div id="wealthHero" class="rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4" style="background-color:#2C352D;color:#F7F5F0;" overflow:hidden;background-clip:padding-box;transform:translateZ(0);-webkit-backface-visibility:hidden;>
+          <div id="wealthHeroLeft" class="min-w-0">
+            <p class="text-sm uppercase tracking-wider opacity-75">PATRIMÔNIO TOTAL</p>
+            <p id="wealthHeroTotal" class="text-3xl md:text-4xl font-bold mt-2" style="font-family:'Plus Jakarta Sans',sans-serif;color:#F7F5F0 !important;">R$ 144.155,45</p>
+          </div>
+          <div id="wealthHeroRight" class="min-w-0">
+            <p class="text-sm opacity-75">Rendimento acumulado geral</p>
+            <p id="wealthHeroYield" class="text-xl md:text-2xl font-semibold mt-1" style="color:#86EFAC !important;">—</p>
+          </div>
+        </div>
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold text-lg">Resumo patrimonial</h3>
+            <p class="text-sm text-slate-500 mt-1">Saldos por conta e instituição, com rendimento acumulado sobre o valor inicial.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[520px] text-sm">
+              <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-3 text-left">Conta / patrimônio</th><th class="p-3 text-right">Saldo atual</th><th class="p-3 text-right">Rendimento</th><th class="p-3 text-right">Participação (%)</th></tr></thead>
+              <tbody id="wealthSummaryRows"></tbody>
+              <tfoot class="bg-slate-50 dark:bg-slate-900 font-bold"><tr><td class="p-3">Total do patrimônio</td><td id="wealthSummaryTotal" class="p-3 text-right">R$ 0,00</td><td id="wealthSummaryYield" class="p-3 text-right">—</td><td class="p-3 text-right">100%</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="card overflow-hidden"><div class="p-5 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-lg">Patrimônio registrado</h3><p id="assetTotal" class="font-bold mt-1" style="color:#242925;">Total atual: R$ 0,00</p></div><div class="overflow-x-auto"><table class="w-full min-w-[600px] text-sm"><thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-3 text-left">Ativo</th><th class="p-3">Categoria</th><th class="p-3">Origem</th><th class="p-3 text-right">Valor inicial</th><th class="p-3 text-right">Valor atual</th><th class="p-3 text-right">Variação histórica (R$)</th><th class="p-3 text-right">Variação histórica (%)</th><th class="p-3">Ações</th></tr></thead><tbody id="assetRows"></tbody></table></div></div>
+      <div class="card p-5" style="border-left:none;">
+          <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-lg">Cadastrar / atualizar ativo</h3><i data-lucide="landmark" style="color:#2C352D;"></i></div>
+          <form id="assetForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="hidden" id="assetId">
+            <div><label class="label">Ativo / investimento</label><input id="assetName" class="field" required maxlength="180"></div>
+            <div><label class="label">Categoria</label><select id="assetCategory" class="field"><option>Fundos de investimento</option><option>Renda fixa</option><option>Ações</option></select>
+              <div class="mt-2 flex gap-2"><input id="newAssetCategory" class="field !py-2" placeholder="Nova categoria" maxlength="80"><button type="button" id="addAssetCategory" class="btn btn-muted whitespace-nowrap">Adicionar</button></div></div>
+            <div><label class="label">Origem / instituição</label><select id="assetInstitution" class="field">
+                <option value="XP">XP — Investimentos</option>
+                <option value="Nubank">Nubank Guardado / Investimentos</option>
+                <option value="Itaú CC">Itaú — Conta corrente</option>
+                <option value="Nubank CC">Nubank — Conta corrente</option>
+                <option value="Gift Eldorado">Gift Eldorado</option>
+                <option value="Previdência Privada">Previdência Privada</option>
+                <option value="FGTS">FGTS</option>
+                <option value="Outro">Outro</option>
+              </select></div>
+            <div><label class="label">Valor inicial (R$)</label><input id="assetInitial" class="field" type="number" min="0" step=".01" required></div>
+            <div><label class="label">Valor atual (R$)</label><input id="assetCurrent" class="field" type="number" min="0" step=".01" required></div>
+            <div class="sm:col-span-3 flex gap-2"><button class="btn btn-primary" type="submit">Salvar ativo</button><button type="button" id="assetCancel" class="btn btn-muted">Limpar</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  <script>
+
+
+  // Configure estas duas constantes com os dados do seu projeto Supabase.
+  const SUPABASE_URL = 'https://mhujmjdmmoaazxkyhdri.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_xap8gLWU-5b4A2vwXQEnJw_6enKiChs';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  let selectedMonth = 1, currentUser = null, expenses = [], revenues = [], assets = [], categories = [], assetCategories = [], snapshots = [], accounts = [], transactions = [], isPaid = false, currentTab = 'month';
+  const $ = id => document.getElementById(id);
+  const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n||0));
+  const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateOrNull = v => v || null;
+  function notice(msg, type='ok') {
+    const el=$('notice'); el.textContent=msg; el.className='mb-4 rounded-xl px-4 py-3 text-sm '+(type==='err'?'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200':'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200');
+    el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'),5000);
+  }
+  function setStatus(paid) {
+    isPaid=paid;
+    const active='bg-[#2C352D] text-white', inactive='bg-transparent text-slate-600 dark:text-slate-300';
+    $('expenseScheduledBtn').className='flex-1 text-sm font-semibold '+(paid?inactive:active);
+    $('expensePaidBtn').className='flex-1 text-sm font-semibold '+(paid?active:inactive);
+  }
+  function setRevenueStatus(status) {
+    $('revenueStatus').value=status;
+    const active='bg-[#2C352D] text-white', inactive='bg-transparent text-slate-600 dark:text-slate-300';
+    $('revenueScheduledBtn').className='flex-1 text-sm font-semibold '+(status==='Agendado'?active:inactive);
+    $('revenueReceivedBtn').className='flex-1 text-sm font-semibold '+(status==='Pago'?active:inactive);
+  }
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark',dark);
+    document.body.classList.toggle('dark',dark);
+    localStorage.setItem('cf-theme',dark?'dark':'light');
+    localStorage.setItem('financeTheme',dark?'dark':'light');
+    if(typeof updateChartsTheme==='function') updateChartsTheme();
+  }
+  async function sessionView() {
+    const {data:{session}}=await db.auth.getSession();
+    if(session) { currentUser=session.user; $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('userEmail').textContent=currentUser.email||''; await loadData(); }
+    else { $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden'); }
+    lucide.createIcons();
+  }
+  async function loadData() {
+    const monthStart=`2027-${String(selectedMonth).padStart(2,'0')}-01`;
+    const monthEnd=`2027-${String(selectedMonth).padStart(2,'0')}-${new Date(2027,selectedMonth,0).getDate()}`;
+    const monthId = await getMonthId(selectedMonth);
+    const [e,r,a,c,s,ac,acc,tx] = await Promise.all([
+      db.from('finance_expenses').select('*').eq('finance_month_id',monthId),
+      db.from('finance_revenues').select('*').eq('finance_month_id',monthId),
+      db.from('finance_assets').select('*').eq('active',true).order('name'),
+      db.from('finance_categories').select('*').eq('active',true).order('sort_order'),
+      db.from('finance_asset_snapshots').select('*').eq('year',2027).eq('month',selectedMonth),
+      db.from('finance_asset_categories').select('*').eq('active',true).order('name'),
+      db.from('finance_accounts').select('*').eq('active',true).order('name'),
+      db.from('finance_transactions').select('*').order('transaction_date')
+    ]);
+    if(e.error||r.error||a.error||c.error||s.error||ac.error||acc.error||tx.error) throw e.error||r.error||a.error||c.error||s.error||ac.error||acc.error||tx.error;
+    if(arguments[0]){} 
+    expenses=e.data||[]; revenues=r.data||[]; assets=a.data||[]; categories=c.data||[]; snapshots=s.data||[];
+    assetCategories=ac.data||[]; accounts=acc.data||[]; transactions=tx.data||[];
+
+    // Cria categorias iniciais por usuário caso a tabela esteja vazia.
+    if(categories.length===0){
+      const defaults=['Alimentação','Moradia','Transporte','Saúde','Educação','Lazer','Compras','Contas e serviços','Impostos','Outros'];
+      const rows=defaults.map((name,index)=>({owner_id:currentUser.id,name,sort_order:index,active:true}));
+      const {error:seedError}=await db.from('finance_categories').insert(rows);
+      if(seedError) throw seedError;
+      const {data:seeded,error:reloadCategoryError}=await db.from('finance_categories').select('*').eq('active',true).order('sort_order');
+      if(reloadCategoryError) throw reloadCategoryError;
+      categories=seeded||[];
+    }
+    const {data: allMonths, error: monthsError} = await db.from('finance_months').select('id,month,opening_balance').eq('year',2027).order('month');
+    if (monthsError) throw monthsError;
+    const monthIds = (allMonths || []).map(m => m.id);
+    window.monthResults = {};
+    if (monthIds.length) {
+      const [allE, allR] = await Promise.all([
+        db.from('finance_expenses').select('finance_month_id,amount').in('finance_month_id', monthIds),
+        db.from('finance_revenues').select('finance_month_id,amount').in('finance_month_id', monthIds)
+      ]);
+      if (allE.error || allR.error) throw allE.error || allR.error;
+      (allMonths || []).forEach(m => {
+        const expenseTotal = (allE.data || []).filter(x => x.finance_month_id === m.id).reduce((sum,x) => sum + Number(x.amount || 0),0);
+        const revenueTotal = (allR.data || []).filter(x => x.finance_month_id === m.id).reduce((sum,x) => sum + Number(x.amount || 0),0);
+        window.monthResults[monthKey(2027,m.month)] = Number(m.opening_balance || 0) + revenueTotal - expenseTotal;
+      });
+    }
+    renderAccountSelectors(); renderAccountBalances();
+    renderMonth(); renderAnnual(); renderAssets(); renderMonthlyDashboard(revenues, expenses, categories, selectedMonth);
+    renderMonthlyDashboard(revenues, expenses, categories, 2027, selectedMonth);
+  }
+  async function getMonthId(month, year=2027) {
+    const {data,error}=await db.from('finance_months').select('id').eq('year',year).eq('month',month).maybeSingle();
+    if(error) throw error;
+    if(data) return data.id;
+    const {data:created,error:insertError}=await db.from('finance_months').insert({year,month,owner_id:currentUser.id}).select('id').single();
+    if(insertError) throw insertError;
+    return created.id;
+  }
+  function renderMonth() {
+    $('expenseCategory').innerHTML='<option value="">Sem categoria</option>'+categories.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join('');
+    $('expenseRows').innerHTML=[...expenses].sort((a,b)=>String(a.expense_date||'').localeCompare(String(b.expense_date||''))).map(x=>`<tr class="${x.payment_status==='Agendado'?'expense-scheduled':' border-t border-slate-100 dark:border-slate-800'}"><td class="p-3">${safe(x.expense_date||'—')}</td><td class="p-3">${safe(x.description)}</td><td class="p-3">${safe(categories.find(c=>c.id===x.category_id)?.name||'—')}</td><td class="p-3 text-right">${money(x.amount)}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-xs ${x.payment_status==='Pago'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${safe(x.payment_status)}</span></td><td class="p-3 text-center">${x.is_card?'Sim':'Não'}</td><td class="p-3 text-center">${expenseActions(x)}</td></tr>`).join('')||'<tr><td colspan="7" class="p-8 text-center text-slate-500">Nenhuma despesa cadastrada neste mês.</td></tr>';
+    $('revenueRows').innerHTML=[...revenues].sort((a,b)=>String(a.revenue_date||'').localeCompare(String(b.revenue_date||''))).map(x=>{const paid=transactions.some(t=>t.transaction_type==='revenue'&&String(t.description||'').startsWith(`Receita vinculada [${x.id}]:`));return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-3">${safe(x.revenue_date||'—')}</td><td class="p-3">${safe(x.description)}</td><td class="p-3">${safe(x.revenue_type||'—')}</td><td class="p-3">${safe(x.source||'—')}</td><td class="p-3 text-right">${money(x.amount)}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-xs ${paid?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${paid?'Pago':'Agendado'}</span></td><td class="p-3 text-center">${paid?'':`<button class="mr-2" style="color:var(--cor-receita)" onclick="markRevenuePaid('${x.id}')">Marcar como Pago</button>`}<button class="text-indigo-600 mr-2" onclick="editRevenue('${x.id}')">Editar</button><button style="color:var(--cor-despesa)" onclick="deleteRevenue('${x.id}')">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="7" class="p-8 text-center text-slate-500">Nenhuma receita cadastrada neste mês.</td></tr>';
+    $('expenseTotal').textContent=money(expenses.reduce((s,x)=>s+Number(x.amount),0)); $('revenueTotal').textContent=money(revenues.reduce((s,x)=>s+Number(x.amount),0));
+  }
+  async function renderAnnual() {
+    try {
+      const {data:monthsData,error}=await db.from('finance_months').select('id,month').eq('year',2027).order('month'); if(error) throw error;
+      const ids=(monthsData||[]).map(x=>x.id);
+      let allE=[],allR=[];
+      if(ids.length) {
+        const [e,r]=await Promise.all([db.from('finance_expenses').select('finance_month_id,amount').in('finance_month_id',ids),db.from('finance_revenues').select('finance_month_id,amount').in('finance_month_id',ids)]);
+        if(e.error||r.error) throw e.error||r.error; allE=e.data||[]; allR=r.data||[];
+      }
+      const rows=monthsData.map(m=>{const ex=allE.filter(x=>x.finance_month_id===m.id).reduce((s,x)=>s+Number(x.amount),0), rev=allR.filter(x=>x.finance_month_id===m.id).reduce((s,x)=>s+Number(x.amount),0);return {m,ex,rev,res:rev-ex};});
+      const {data:txData,error:txError}=await db.from('finance_transactions').select('account_id,amount,direction');
+      if(txError) throw txError;
+      const accountTotal=accounts.reduce((sum,a)=>sum+Number(a.initial_balance||0)+(txData||[]).filter(t=>t.account_id===a.id).reduce((v,t)=>v+(t.direction==='credit'?Number(t.amount):-Number(t.amount)),0),0);
+      const assetTotal=assets.reduce((sum,a)=>sum+currentAssetValue(a),0);
+      const patrimonyBase=accountTotal+assetTotal;
+      let cumulativeResult=0;
+      $('annualRows').innerHTML=months.map((name,i)=>{const x=rows.find(y=>y.m.month===i+1)||{ex:0,rev:0,res:0};cumulativeResult+=x.res;const total=patrimonyBase+cumulativeResult;return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="px-3 py-2">${name}</td><td class="px-3 py-2 text-right">${money(x.rev)}</td><td class="px-3 py-2 text-right">${money(x.ex)}</td><td class="px-3 py-2 text-right font-semibold" style="color:${x.res>=0?'#1B5E3A':'#9B2C2C'}">${money(x.res)}</td><td class="px-3 py-2 text-right font-semibold">${money(total)}</td></tr>`}).join('');
+      $('annualRevenue').textContent=money(rows.reduce((s,x)=>s+x.rev,0));$('annualExpense').textContent=money(rows.reduce((s,x)=>s+x.ex,0));$('annualResult').textContent=money(rows.reduce((s,x)=>s+x.res,0));
+      const annualRev=rows.reduce((s,x)=>s+x.rev,0), annualExp=rows.reduce((s,x)=>s+x.ex,0), annualRes=annualRev-annualExp;
+      $('annualResultCard').style.setProperty('background-color','#2C352D','important');$('annualResultCard').style.setProperty('color','#F7F5F0','important');$('annualResultCard').style.setProperty('border-left','none','important');$('annualResultCard').querySelector('.label').style.setProperty('color','#F7F5F0','important');$('annualResult').style.setProperty('color','#F7F5F0','important');
+      if(annualChart) annualChart.destroy();
+      if(window.Chart){annualChart=new Chart($('annualChart'),{
+        type:'bar',
+        data:{labels:months,datasets:[
+          {label:'Receitas',data:months.map((_,i)=>(rows.find(y=>y.m.month===i+1)||{rev:0}).rev),backgroundColor:'#5A8F73',borderRadius:6},
+          {label:'Despesas',data:months.map((_,i)=>(rows.find(y=>y.m.month===i+1)||{ex:0}).ex),backgroundColor:'#C86D64',borderRadius:6}
+        ]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}},datalabels:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(ctx.raw)}`}}},
+          scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'rgba(36,41,37,.08)'},ticks:{callback:v=>'R$ '+Number(v).toLocaleString('pt-BR')}}}}
+      });}
+      const notes=$('annualNotes');if(notes&&!notes.dataset.ready){notes.value=localStorage.getItem('controleFinanceiroAnnualNotes2027')||'';notes.addEventListener('input',()=>localStorage.setItem('controleFinanceiroAnnualNotes2027',notes.value));notes.dataset.ready='1';}
+    } catch(err) { console.error(err); }
+  }
+  function currentAssetValue(x) {
+    const snap=snapshots.find(s=>s.asset_id===x.id);
+    return Number(snap?.current_value ?? x.initial_value);
+  }
+  async function renderWealthSummary() {
+    // Patrimônio investido (ativos) + saldos atuais das contas correntes.
+    const current = x => currentAssetValue(x);
+    const initial = x => Number(x.initial_value || 0);
+    const groups = [
+      {label:'Itaú', match:x=>x.institution==='Itaú CC'},
+      {label:'Nubank CC', match:x=>x.institution==='Nubank CC'},
+      {label:'Gift Eldorado', match:x=>x.institution==='Gift Eldorado'},
+      {label:'Nubank Guardado', match:x=>x.institution==='Nubank'},
+      {label:'Previdência Privada', match:x=>x.institution==='Previdência Privada'},
+      {label:'XP', match:x=>x.institution==='XP'},
+      {label:'FGTS', match:x=>x.institution==='FGTS'},
+      {label:'Outros', match:x=>x.institution==='Outro'}
+    ];
+    const {data:transactions,error}=await db.from('finance_transactions').select('account_id,amount,direction');
+    if(error) throw error;
+    const accountRows=accounts.map(a=>{
+      const tx=(transactions||[]).filter(t=>t.account_id===a.id).reduce((sum,t)=>sum+(t.direction==='credit'?Number(t.amount):-Number(t.amount)),0);
+      return {label:a.name,balance:Number(a.initial_balance||0)+tx,base:Number(a.initial_balance||0),yieldPct:null};
+    });
+    const assetRows=groups.map(g=>{
+      const list=assets.filter(g.match),balance=list.reduce((s,x)=>s+current(x),0),base=list.reduce((s,x)=>s+initial(x),0);
+      return {label:g.label,balance,base,yieldPct:base===0?null:(balance-base)/base*100};
+    }).filter(x=>x.balance!==0||x.base!==0);
+    const rows=[...assetRows,...accountRows].filter(x=>x.balance!==0||x.base!==0).sort((a,b)=>b.balance-a.balance);
+    const total=rows.reduce((s,x)=>s+x.balance,0),base=rows.reduce((s,x)=>s+x.base,0),pct=base===0?null:(total-base)/base*100;
+    const renderRows=target=>{const el=$(target);if(el)el.innerHTML=rows.map(x=>{const share=total===0?0:x.balance/total*100;return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-3">${safe(x.label)}</td><td class="p-3 text-right">${money(x.balance)}</td><td class="p-3 text-right" style="color:${x.yieldPct!==null&&x.yieldPct<0?'#9B2C2C':'#1B5E3A'}">${x.yieldPct===null?'—':`${x.yieldPct>0?'+':''}${x.yieldPct.toFixed(2).replace('.',',')}%`}</td><td class="p-3 text-right"><div class="flex items-center justify-end gap-2"><span>${share.toFixed(2).replace('.',',')}%</span><div class="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0,Math.min(100,share))}%;background:#3F5243"></div></div></div></td></tr>`}).join('')||'<tr><td colspan="4" class="p-5 text-center text-slate-500">Cadastre saldos e investimentos para visualizar o resumo.</td></tr>';};
+    renderRows('wealthSummaryRows'); renderRows('homeWealthSummaryRows');
+    ['wealthHeroTotal','wealthSummaryTotal','homeWealthSummaryTotal'].forEach(id=>{const el=$(id);if(el)el.textContent=money(total);});
+    ['wealthSummaryYield','homeWealthSummaryYield','wealthHeroYield'].forEach(id=>{const el=$(id);if(el){el.textContent=pct===null?'—':`${pct>0?'+':''}${pct.toFixed(2).replace('.',',')}%`;if(id==='wealthHeroYield'){el.style.setProperty('color','#86EFAC','important');}else{el.style.color=pct!==null&&pct<0?'#9B2C2C':'#1B5E3A';}}});
+  }
+  function renderAssets() {
+    const selectedCategory=$('assetCategory').value;
+    $('assetCategory').innerHTML=assetCategories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');
+    if(assetCategories.some(c=>c.id===selectedCategory))$('assetCategory').value=selectedCategory;
+    const institutionSelect=$('assetInstitution');
+    assets.map(x=>x.institution).filter(Boolean).forEach(v=>{if(![...institutionSelect.options].some(o=>o.value===v))institutionSelect.add(new Option(v,v));});
+    const rows=assets.map(x=>{
+      const current=currentAssetValue(x),initial=Number(x.initial_value||0),gross=current-initial,pct=initial===0?null:gross/initial*100;
+      const categoryName=assetCategories.find(c=>c.id===x.category_id)?.name||'—';
+      return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-3">${safe(x.name)}</td><td class="p-3">${safe(categoryName)}</td><td class="p-3">${safe(x.institution||'—')}</td><td class="p-3 text-right">${money(initial)}</td><td class="p-3 text-right">${money(current)}</td><td class="p-3 text-right" style="color:${gross>0?'#1B5E3A':gross<0?'#9B2C2C':'#242925'};font-weight:600;">${money(gross)}</td><td class="p-3 text-right" style="color:${pct!==null&&pct>0?'#1B5E3A':pct!==null&&pct<0?'#9B2C2C':'#242925'};font-weight:600;">${pct===null?'—':`${pct>0?'+':''}${pct.toFixed(2).replace('.',',')}%`}</td><td class="p-3 text-center"><button class="text-indigo-600 mr-2" onclick="editAsset('${x.id}')">Editar</button><button class="text-rose-600" onclick="deleteAsset('${x.id}')">Excluir</button></td></tr>`;
+    }).join('');
+    $('assetRows').innerHTML=rows||'<tr><td colspan="8" class="p-8 text-center text-slate-500">Nenhum ativo cadastrado.</td></tr>';
+    $('assetTotal').textContent='Total atual: '+money(assets.reduce((s,x)=>s+currentAssetValue(x),0));
+    renderWealthSummary();
+  }
+  window.markExpensePaid=async id=>{try{const x=expenses.find(a=>a.id===id);if(!x||x.payment_status!=='Agendado')return;if(x.is_card)throw new Error('Despesa de cartão deve ser liquidada pelo fluxo Pagamento da Fatura, para evitar débito duplicado.');if(!confirm(`Marcar "${x.description}" como Pago?`))return;let accountId=null;if(!x.is_card){if(!accounts.length)throw new Error('Cadastre uma conta corrente antes de pagar a despesa.');const choices=accounts.map((a,i)=>`${i+1}. ${a.name}`).join('\\n');const choice=prompt('Selecione a conta corrente para debitar:\\n'+choices,'1');if(choice===null)return;const index=Number(choice)-1;if(!Number.isInteger(index)||index<0||index>=accounts.length)throw new Error('Seleção de conta inválida.');accountId=accounts[index].id;}const {error:updateError}=await db.from('finance_expenses').update({payment_status:'Pago',account_id:accountId}).eq('id',id).eq('payment_status','Agendado');if(updateError)throw updateError;if(!x.is_card){const {error:txError}=await db.from('finance_transactions').insert({owner_id:currentUser.id,account_id:accountId,transaction_date:x.expense_date||new Date().toISOString().slice(0,10),amount:Number(x.amount),direction:'debit',transaction_type:'expense',description:`Despesa vinculada [${x.id}]: ${x.description}`});if(txError)throw txError;}await loadData();notice(x.is_card?'Despesa de cartão marcada como Pago; sem débito direto na conta.':'Despesa paga e débito registrado na conta.');}catch(e){notice(e.message,'err');}};
+  window.markRevenuePaid=async id=>{try{const x=revenues.find(a=>a.id===id);if(!x)return;const marker=`Receita vinculada [${x.id}]:`;const existing=transactions.find(t=>t.transaction_type==='revenue'&&String(t.description||'').startsWith(marker));if(existing){notice('Esta receita já está marcada como Pago.');return;}if(!accounts.length)throw new Error('Cadastre uma conta corrente antes de receber a receita.');if(!confirm(`Marcar "${x.description}" como Pago e creditar o valor em uma conta corrente?`))return;const choices=accounts.map((a,i)=>`${i+1}. ${a.name}`).join('\\n');const choice=prompt('Selecione a conta corrente para creditar:\\n'+choices,'1');if(choice===null)return;const index=Number(choice)-1;if(!Number.isInteger(index)||index<0||index>=accounts.length)throw new Error('Seleção de conta inválida.');const {error}=await db.from('finance_transactions').insert({owner_id:currentUser.id,account_id:accounts[index].id,transaction_date:x.revenue_date||new Date().toISOString().slice(0,10),amount:Number(x.amount),direction:'credit',transaction_type:'revenue',description:marker+' '+x.description});if(error)throw error;await loadData();notice('Receita marcada como Pago e crédito registrado na conta.');}catch(e){notice(e.message,'err');}};
+  function expenseActions(x){if(x.payment_status==='Pago')return '<span class="text-xs text-slate-500">Bloqueada (paga)</span>';const pay=x.is_card?`<button class="mr-2" style="color:var(--cor-receita)" onclick="markExpensePaid('${x.id}')">Marcar como Pago</button>`:`<button class="mr-2" style="color:var(--cor-receita)" onclick="markExpensePaid('${x.id}')">Marcar como Pago</button>`;return `${pay}<button class="text-indigo-600 mr-2" onclick="editExpense('${x.id}')">Editar</button><button style="color:var(--cor-despesa)" onclick="deleteExpense('${x.id}')">Excluir</button>`;}
+  function renderAccountSelectors(){const opts='<option value="">Selecione a conta</option>'+accounts.map(a=>`<option value="${a.id}">${safe(a.name)}</option>`).join('');['expenseAccount','cardBillAccount','revenueAccount'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML=opts;if(accounts.some(a=>a.id===old))el.value=old;});}
+  async function renderAccountBalances(){
+    if(!accounts.length){$('accountBalances').innerHTML='<p class="text-slate-500">Cadastre uma conta corrente.</p>';return;}
+    const {data,error}=await db.from('finance_transactions').select('account_id,amount,direction').order('transaction_date');
+    if(error)throw error;
+    const rows=accounts.map(a=>{
+      const tx=(data||[]).filter(t=>t.account_id===a.id).reduce((sum,t)=>sum+(t.direction==='credit'?Number(t.amount):-Number(t.amount)),0);
+      return {a,b:Number(a.initial_balance||0)+tx};
+    });
+    $('accountBalances').innerHTML=rows.map(x=>`<div class="flex justify-between border-t pt-2"><span>${safe(x.a.name)}</span><strong>${money(x.b)}</strong></div>`).join('');
+    const nubankBalance=rows.filter(x=>/nubank/i.test(x.a.name)).reduce((sum,x)=>sum+Number(x.b||0),0);
+    const itauBalance=rows.filter(x=>/ita[uú]/i.test(x.a.name)).reduce((sum,x)=>sum+Number(x.b||0),0);
+    if($('kpi-nubank-balance'))$('kpi-nubank-balance').textContent=money(nubankBalance);
+    if($('kpi-itau-balance'))$('kpi-itau-balance').textContent=money(itauBalance);
+    const balanceFor=(terms)=>rows.filter(x=>terms.some(t=>x.a.name.toLowerCase().includes(t))).reduce((sum,x)=>sum+x.b,0);
+    $('kpi-nubank-balance').textContent=money(balanceFor(['nubank']));
+    $('kpi-itau-balance').textContent=money(balanceFor(['itaú','itau']));
+  }
+  $('accountForm').addEventListener('submit',async ev=>{ev.preventDefault();try{const {error}=await db.from('finance_accounts').insert({owner_id:currentUser.id,name:$('accountName').value.trim(),initial_balance:Number($('accountInitial').value),active:true});if(error)throw error;$('accountForm').reset();await loadData();notice('Conta corrente cadastrada.');}catch(e){notice(e.message,'err');}});
+  $('cardBillForm').addEventListener('submit',async ev=>{ev.preventDefault();try{const {error}=await db.from('finance_transactions').insert({owner_id:currentUser.id,account_id:$('cardBillAccount').value,transaction_date:$('cardBillDate').value,amount:Number($('cardBillAmount').value),direction:'debit',transaction_type:'card_bill_payment',description:'Pagamento fatura: '+$('cardBillName').value.trim()});if(error)throw error;$('cardBillForm').reset();await loadData();notice('Pagamento da fatura registrado.');}catch(e){notice(e.message,'err');}});
+  $('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();$('loginBtn').disabled=true;$('loginMsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});$('loginBtn').disabled=false;if(error){$('loginMsg').textContent=error.message;return;}await sessionView();});
+  $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();await sessionView();});
+  $('themeBtn').addEventListener('click',()=>setTheme(!document.documentElement.classList.contains('dark')));
+  setStatus(false); setRevenueStatus('Agendado');
+  function updateMonthLabel(){ $('currentMonthTab').textContent=months[selectedMonth-1]+' 2027'; }
+  async function changeMonth(delta){
+    selectedMonth=Math.min(12,Math.max(1,selectedMonth+delta));
+    updateMonthLabel();
+    try{await loadData();}catch(e){notice(e.message,'err');}
+  }
+  $('prevMonthBtn').addEventListener('click',()=>changeMonth(-1));
+  $('nextMonthBtn').addEventListener('click',()=>changeMonth(1));
+  updateMonthLabel();
+  $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(!b)return;currentTab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('monthPanel').classList.toggle('hidden',currentTab!=='month');$('launchesPanel').classList.toggle('hidden',currentTab!=='launches');$('annualPanel').classList.toggle('hidden',currentTab!=='annual');$('assetsPanel').classList.toggle('hidden',currentTab!=='assets');if(currentTab==='annual')renderAnnual();});
+  $('toggleNewCategory').addEventListener('click',()=>{
+    $('newCategoryFields').classList.toggle('hidden');
+    if(!$('newCategoryFields').classList.contains('hidden')) $('newCategoryName').focus();
+  });
+  $('addCategoryBtn').addEventListener('click',async()=>{
+    const name=$('newCategoryName').value.trim();
+    if(!name){notice('Digite o nome da categoria.','err');return;}
+    if(categories.some(c=>String(c.name).toLowerCase()===name.toLowerCase())){notice('Essa categoria já existe.','err');return;}
+    try{
+      const {data,error}=await db.from('finance_categories').insert({owner_id:currentUser.id,name,sort_order:categories.length,active:true}).select().single();
+      if(error)throw error;
+      await loadData();
+      $('expenseCategory').value=data.id;
+      $('newCategoryName').value='';
+      notice('Categoria criada e selecionada.');
+    }catch(e){notice(e.message,'err');}
+  });
+  $('newCategoryName').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('addCategoryBtn').click();}});
+
+  $('expenseRecurring').addEventListener('change',()=>{
+    $('recurrenceFields').classList.toggle('hidden',!$('expenseRecurring').checked);
+    if($('expenseRecurring').checked)$('recurrenceCount').focus();
+  });
+  $('expenseCard').addEventListener('change',()=>{
+    const card=$('expenseCard').checked;
+    $('installmentFields').classList.toggle('hidden',!card);
+    $('expenseAccountLabel').textContent=card?'Conta / Cartão de origem':'Conta corrente';
+  });
+  async function createFutureInstallments(basePayload, currentPart, totalParts, baseMonth, baseYear) {
+    if(currentPart>=totalParts)return;
+    const description=basePayload.description.replace(/\s*\(parcela \d+\/\d+\)$/i,'');
+    const future=[];
+    const originalDay=Number(String(basePayload.expense_date||'').split('-')[2]||1);
+    for(let part=currentPart+1;part<=totalParts;part++){
+      const offset=part-currentPart, monthIndex=(baseMonth-1+offset)%12+1, year=baseYear+Math.floor((baseMonth-1+offset)/12);
+      const monthId=await getMonthId(monthIndex,year);
+      const lastDay=new Date(year,monthIndex,0).getDate();
+      const installmentDay=Math.min(originalDay,lastDay);
+      future.push({...basePayload,finance_month_id:monthId,description:`${description} (parcela ${part}/${totalParts})`,payment_status:'Agendado',account_id:null,expense_date:`${year}-${String(monthIndex).padStart(2,'0')}-${String(installmentDay).padStart(2,'0')}`});
+    }
+    const {error}=await db.from('finance_expenses').insert(future);
+    if(error)throw error;
+  }
+  function recurringDueDate(year,month,day) {
+    const lastDay=new Date(year,month,0).getDate();
+    const date=new Date(year,month-1,Math.min(day,lastDay));
+    if(date.getDay()===6)date.setDate(date.getDate()-1);
+    if(date.getDay()===0)date.setDate(date.getDate()-2);
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  }
+  async function createRecurringExpenses(basePayload,count,startDate,fallbackMonth) {
+    if(count<=1)return;
+    const parts=(startDate||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const startYear=parts?Number(parts[1]):2027,startMonth=parts?Number(parts[2]):fallbackMonth;
+    const dueDay=parts?Number(parts[3]):10;
+    const baseDescription=basePayload.description.replace(/\s*\(recorrência \d+\/\d+\)$/i,'');
+    const rows=[];
+    for(let i=1;i<count;i++){
+      const offset=startMonth-1+i,year=startYear+Math.floor(offset/12),month=offset%12+1;
+      rows.push({...basePayload,finance_month_id:await getMonthId(month,year),
+        description:`${baseDescription} (recorrência ${i+1}/${count})`,
+        expense_date:recurringDueDate(year,month,dueDay),payment_status:'Agendado',account_id:null,is_card:false});
+    }
+    if(rows.length){const {error}=await db.from('finance_expenses').insert(rows);if(error)throw error;}
+  }
+  $('expenseForm').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    try{
+      const id=$('expenseId').value, isCard=$('expenseCard').checked;
+      if(id&&expenses.find(x=>x.id===id)?.payment_status==='Pago')throw new Error('Despesa paga não pode ser editada. Registre um estorno se precisar corrigir.');
+      if(isPaid&&!isCard&&!$('expenseAccount').value)throw new Error('Selecione a conta corrente para debitar a despesa paga.');
+      const expenseDate=dateOrNull($('expenseDate').value);
+      // Vincula a despesa ao mês/ano da data informada; se a data estiver vazia, usa o mês selecionado.
+      const dateParts=(expenseDate||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const expenseYear=dateParts?Number(dateParts[1]):2027;
+      const expenseMonth=dateParts?Number(dateParts[2]):selectedMonth;
+      const monthId=await getMonthId(expenseMonth,expenseYear);
+      const currentPart=isCard?Number($('installmentCurrent').value||1):1;
+      const totalParts=isCard?Number($('installmentTotal').value||1):1;
+      if(isCard&&(currentPart<1||totalParts<currentPart||!Number.isInteger(currentPart)||!Number.isInteger(totalParts)))throw new Error('Informe uma parcela atual e total válidos.');
+      const recurring=$('expenseRecurring').checked,recurrenceCount=Number($('recurrenceCount').value||1);
+      if(recurring&&isCard)throw new Error('Despesa recorrente não pode ser combinada com compra parcelada no cartão.');
+      if(recurring&&(!Number.isInteger(recurrenceCount)||recurrenceCount<2||recurrenceCount>120))throw new Error('Informe entre 2 e 120 ocorrências.');
+      const payload={owner_id:currentUser.id,finance_month_id:monthId,description:$('expenseDescription').value.trim(),category_id:$('expenseCategory').value||null,amount:Number($('expenseAmount').value),expense_date:expenseDate,payment_status:isPaid?'Pago':'Agendado',is_card:isCard,account_id:!isCard&&isPaid?$('expenseAccount').value:null};
+      const {error}=await db.from('finance_expenses').insert(payload);
+      if(error)throw error;
+      if(isCard&&currentPart<totalParts)await createFutureInstallments(payload,currentPart,totalParts,expenseMonth,expenseYear);
+      if(recurring)await createRecurringExpenses(payload,recurrenceCount,expenseDate,expenseMonth);
+      $('expenseForm').reset();$('expenseId').value='';setStatus(false);$('expenseAccountLabel').textContent='Conta corrente';$('installmentFields').classList.add('hidden');$('newCategoryFields').classList.add('hidden');$('recurrenceFields').classList.add('hidden');await loadData();notice(isCard&&currentPart<totalParts?'Despesa e parcelas futuras cadastradas.':'Despesa salva.');
+    }catch(e){notice(e.message,'err');}
+  });
+  $('expenseCancel').addEventListener('click',()=>{$('expenseForm').reset();$('expenseId').value='';$('expenseAccount').value='';setStatus(false);$('expenseAccountLabel').textContent='Conta corrente';$('installmentFields').classList.add('hidden');$('newCategoryFields').classList.add('hidden');$('recurrenceFields').classList.add('hidden');}); 
+  $('revenueForm').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    try{
+      const id=$('revenueId').value,status=$('revenueStatus').value;
+      const revenueDate=dateOrNull($('revenueDate').value);
+      // Vincula a receita ao mês/ano da data informada, não ao mês atualmente aberto na interface.
+      const dateParts=(revenueDate||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const revenueYear=dateParts?Number(dateParts[1]):2027;
+      const revenueMonth=dateParts?Number(dateParts[2]):selectedMonth;
+      if(revenueMonth<1||revenueMonth>12)throw new Error('Informe uma data válida para a receita.');
+      const monthId=await getMonthId(revenueMonth,revenueYear);
+      const payload={owner_id:currentUser.id,finance_month_id:monthId,description:$('revenueDescription').value.trim(),revenue_type:$('revenueType').value.trim()||null,source:$('revenueSource').value.trim()||null,amount:Number($('revenueAmount').value),revenue_date:revenueDate};
+      let revenueId=id;
+      if(id){
+        const {error}=await db.from('finance_revenues').update(payload).eq('id',id);
+        if(error)throw error;
+      }else{
+        const {data,error}=await db.from('finance_revenues').insert(payload).select('id').single();
+        if(error)throw error;
+        revenueId=data.id;
+      }
+      const marker=`Receita vinculada [${revenueId}]:`;
+      const {data:linked,error:linkedError}=await db.from('finance_transactions').select('id').eq('owner_id',currentUser.id).eq('transaction_type','revenue').like('description',`${marker}%`);
+      if(linkedError)throw linkedError;
+      if(status==='Pago'){
+        const txPayload={owner_id:currentUser.id,account_id:$('revenueAccount').value,transaction_date:$('revenueDate').value||new Date().toISOString().slice(0,10),amount:Number($('revenueAmount').value),direction:'credit',transaction_type:'revenue',description:marker+' '+$('revenueDescription').value.trim()};
+        if(linked?.length){
+          const {error}=await db.from('finance_transactions').update(txPayload).eq('id',linked[0].id);
+          if(error)throw error;
+          if(linked.length>1){const {error:dupeError}=await db.from('finance_transactions').delete().in('id',linked.slice(1).map(x=>x.id));if(dupeError)throw dupeError;}
+        }else{
+          const {error}=await db.from('finance_transactions').insert(txPayload);
+          if(error)throw error;
+        }
+      }else if(linked?.length){
+        const {error}=await db.from('finance_transactions').delete().in('id',linked.map(x=>x.id));
+        if(error)throw error;
+      }
+      $('revenueForm').reset();$('revenueId').value='';setRevenueStatus('Agendado');await loadData();notice(status==='Pago'?'Receita salva e crédito lançado na conta.':'Receita agendada; saldo não movimentado.');
+    }catch(e){notice(e.message,'err');}
+  });
+  $('revenueCancel').addEventListener('click',()=>{$('revenueForm').reset();$('revenueId').value='';setRevenueStatus('Agendado');});
+  $('assetForm').addEventListener('submit',async ev=>{ev.preventDefault();try{const payload={owner_id:currentUser.id,name:$('assetName').value.trim(),category_id:$('assetCategory').value,institution:$('assetInstitution').value,initial_value:Number($('assetInitial').value),initial_reference_date:'2027-01-01'};const id=$('assetId').value;let assetId=id;if(id){const {error}=await db.from('finance_assets').update(payload).eq('id',id);if(error)throw error;}else{const {data,error}=await db.from('finance_assets').insert(payload).select('id').single();if(error)throw error;assetId=data.id;}const {error:snapError}=await db.from('finance_asset_snapshots').upsert({owner_id:currentUser.id,asset_id:assetId,year:2027,month:selectedMonth,current_value:Number($('assetCurrent').value)}, {onConflict:'owner_id,asset_id,year,month'});if(snapError)throw snapError;$('assetForm').reset();$('assetId').value='';await loadData();notice('Ativo salvo.');}catch(e){notice(e.message,'err');}});
+  $('addAssetCategory').addEventListener('click',async()=>{
+    const name=$('newAssetCategory').value.trim();
+    if(!name){notice('Digite o nome da categoria de investimento.','err');return;}
+    if(assetCategories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notice('Essa categoria já existe.','err');return;}
+    try{
+      const {data,error}=await db.from('finance_asset_categories').insert({owner_id:currentUser.id,name,active:true}).select().single();
+      if(error)throw error;
+      assetCategories.push(data);
+      renderAssets();
+      $('assetCategory').value=data.id;
+      $('newAssetCategory').value='';
+      notice('Categoria salva no Supabase e selecionada.');
+    }catch(e){notice(e.message,'err');}
+  });
+  $('newAssetCategory').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('addAssetCategory').click();}});
+  $('assetCancel').addEventListener('click',()=>{$('assetForm').reset();$('assetId').value='';});
+  window.editExpense=id=>{const x=expenses.find(a=>a.id===id);if(!x)return;if(x.payment_status==='Pago'){notice('Despesa paga é bloqueada para edição. Registre um estorno.','err');return;}$('expenseId').value=x.id;$('expenseDescription').value=x.description;$('expenseCategory').value=x.category_id||'';$('expenseAmount').value=x.amount;$('expenseDate').value=x.expense_date||'';$('expenseCard').checked=x.is_card;$('expenseAccount').value=x.account_id||'';$('expenseAccountLabel').textContent=x.is_card?'Conta / Cartão de origem':'Conta corrente';$('installmentFields').classList.toggle('hidden',!x.is_card);setStatus(x.payment_status==='Pago');window.scrollTo({top:0,behavior:'smooth'});};
+  window.deleteExpense=async id=>{const x=expenses.find(a=>a.id===id);if(x?.payment_status==='Pago'){notice('Despesa paga não pode ser excluída. Registre um estorno.','err');return;}if(!confirm('Excluir esta despesa?'))return;const {error}=await db.from('finance_expenses').delete().eq('id',id);if(error)notice(error.message,'err');else{await loadData();notice('Despesa excluída.');}};
+  window.editRevenue=id=>{const x=revenues.find(a=>a.id===id);if(!x)return;$('revenueId').value=x.id;$('revenueDescription').value=x.description;$('revenueType').value=x.revenue_type||'';$('revenueSource').value=x.source||'';$('revenueAmount').value=x.amount;$('revenueDate').value=x.revenue_date||'';const tx=transactions.find(t=>t.transaction_type==='revenue'&&String(t.description||'').startsWith(`Receita vinculada [${x.id}]:`));setRevenueStatus(tx?'Pago':'Agendado');$('revenueAccount').value=tx?.account_id||'';window.scrollTo({top:0,behavior:'smooth'});};
+  window.deleteRevenue=async id=>{if(!confirm('Excluir esta receita? Se estiver paga, o crédito vinculado também será removido.'))return;try{const marker=`Receita vinculada [${id}]:`;const {data:linked,error:linkedError}=await db.from('finance_transactions').select('id').eq('owner_id',currentUser.id).eq('transaction_type','revenue').like('description',`${marker}%`);if(linkedError)throw linkedError;if(linked?.length){const {error}=await db.from('finance_transactions').delete().in('id',linked.map(x=>x.id));if(error)throw error;}const {error}=await db.from('finance_revenues').delete().eq('id',id);if(error)throw error;await loadData();notice('Receita e eventual crédito vinculados excluídos.');}catch(e){notice(e.message,'err');}};
+  window.editAsset=id=>{const x=assets.find(a=>a.id===id);if(!x)return;$('assetId').value=x.id;$('assetName').value=x.name;$('assetCategory').value=x.category_id||assetCategories[0]?.id||'';$('assetInstitution').value=x.institution||'XP';$('assetInitial').value=x.initial_value;$('assetCurrent').value=currentAssetValue(x);window.scrollTo({top:0,behavior:'smooth'});};
+  window.deleteAsset=async id=>{if(!confirm('Excluir este ativo?'))return;const {error}=await db.from('finance_assets').delete().eq('id',id);if(error)notice(error.message,'err');else{await loadData();notice('Ativo excluído.');}};
+  setTheme(localStorage.getItem('cf-theme')==='dark');
+  const themeToggle=document.getElementById('themeToggle');
+  if(themeToggle)themeToggle.addEventListener('click',()=>setTheme(!document.documentElement.classList.contains('dark')));
+
+  sessionView().catch(e=>notice(e.message,'err'));
+  lucide.createIcons();
+
+  // Dashboard mensal: regras RN02, RN05, RN06, RN07, RN12-RN17
+  let categoryDonutChart = null;
+  let annualChart = null;
+  function brl(n) { return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0); }
+  function signedBRL(n) { n=Number(n)||0; return (n>0?'+':n<0?'−':'')+brl(Math.abs(n)); }
+  function monthKey(year,month) { return `${year}-${String(month).padStart(2,'0')}`; }
+  function renderMonthlyDashboard(revs, exps, cats, month=1) {
+    const revenue = revs.reduce((s,x)=>s+Number(x.amount||0),0);
+    const expense = exps.reduce((s,x)=>s+Number(x.amount||0),0);
+    const card = exps.filter(x=>x.is_card).reduce((s,x)=>s+Number(x.amount||0),0);
+    const result = revenue-expense;
+    $('kpi-revenues').textContent=brl(revenue); $('kpi-expenses').textContent=brl(expense); $('kpi-card').textContent=brl(card); $('kpi-result').textContent=brl(result);
+    $('kpi-result-card').classList.toggle('border-red-500',result<0); $('kpi-result').classList.toggle('text-red-600',result<0);
+    const prevMonth=month===1?12:month-1, prevYear=month===1?2026:2027;
+    const prevResult=window.monthResults?.[monthKey(prevYear,prevMonth)] ?? null;
+    $('kpi-previous').textContent=prevResult===null?'Sem dados':brl(prevResult);
+    const variation=prevResult===null?null:result-prevResult;
+    $('kpi-monthly-variation').textContent=variation===null?'Sem dados':signedBRL(variation);
+    $('kpi-monthly-variation').classList.toggle('text-red-600',variation!==null&&variation<0);
+    const jan=window.monthResults?.['2027-01'] ?? null;
+    const janDiff=jan===null?null:result-jan;
+    $('kpi-january-variation').textContent=janDiff===null?'Janeiro sem dados':signedBRL(janDiff);
+    $('kpi-january-percent').textContent=jan===null?'—':jan===0?'Variação % indisponível (base zero)':`${janDiff>=0?'+':''}${(janDiff/Math.abs(jan)*100).toFixed(1).replace('.',',')}%`;
+    const byCategory={};
+    exps.forEach(x=>{const name=cats.find(c=>c.id===x.category_id)?.name||'Sem categoria';byCategory[name]=(byCategory[name]||0)+Number(x.amount||0);});
+    const sorted=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+    const topExpenses=[...exps].sort((a,b)=>Number(b.amount||0)-Number(a.amount||0)).slice(0,5);
+    $('top-expenses-list').innerHTML=topExpenses.map((x,i)=>{
+      return `<div class="flex items-center gap-2 min-w-0">
+        <span class="expense-rank text-xs text-slate-400">${String(i+1).padStart(2,'0')}</span>
+        <p class="expense-name font-medium truncate">${safe(x.description||'Despesa')}</p>
+        <strong class="expense-value text-xs whitespace-nowrap text-rose-600">${brl(x.amount)}</strong>
+      </div>`;
+    }).join('')||'<p class="text-sm text-slate-500">Sem despesas no mês.</p>';
+    if(categoryDonutChart)categoryDonutChart.destroy();
+    const chartContainer = $('category-chart-container');
+    const categoryCount = sorted.length;
+    // Altura adaptativa: mantém rótulos legíveis em telas pequenas e com muitas categorias.
+    chartContainer.style.height = `${Math.max(180, categoryCount * 44 + 36)}px`;
+    if(window.Chart){
+      if(window.ChartDataLabels)Chart.register(ChartDataLabels);
+      const chartData = [...sorted].sort((a,b)=>b[1]-a[1]);
+      categoryDonutChart = new Chart($('category-donut'), {
+        type: 'bar',
+        data: {
+          labels: chartData.map(x=>x[0]),
+          datasets: [{
+            data: chartData.map(x=>x[1]),
+            backgroundColor: '#3F5243',
+            borderRadius: 5,
+            borderSkipped: false,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 115, top: 8, bottom: 8 } },
+          scales: {
+            x: {
+              beginAtZero: true,
+              display: false,
+              grace: '25%',
+              grid: { display: false },
+              ticks: { display: false }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { autoSkip: false, font: { size: 11 } }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `${brl(c.parsed.x)} (${expense ? (c.parsed.x / expense * 100).toFixed(1).replace('.', ',') : '0,0'}%)` } },
+            datalabels: {
+              color: '#64748b',
+              anchor: 'end',
+              align: 'right',
+              offset: 6,
+              clamp: true,
+              clip: false,
+              textAlign: 'left',
+              font: { size: 10, weight: '600' },
+              formatter: value => {
+                const percent = expense ? (value / expense * 100).toFixed(1).replace('.', ',') : '0,0';
+                return `${brl(value)} · ${percent}%`;
+              }
+            }
+          }
+        }
+      });
+    }
+    const scheduled=exps.filter(x=>x.payment_status==='Agendado');
+    const alerts=[];
+    if(scheduled.length)alerts.push(`<div class="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950 dark:border-amber-800 p-3 text-amber-800 dark:text-amber-200">⚠ ${scheduled.length} despesa(s) agendada(s): ${brl(scheduled.reduce((s,x)=>s+Number(x.amount||0),0))}</div>`);
+    if(result<0)alerts.push(`<div class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950 dark:border-red-800 p-3 text-red-700 dark:text-red-200">Resultado financeiro negativo: ${brl(result)}.</div>`);
+    if(variation!==null&&variation<0)alerts.push(`<div class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950 dark:border-red-800 p-3 text-red-700 dark:text-red-200">Variação mensal negativa: ${signedBRL(variation)}.</div>`);
+    $('monthly-alerts').innerHTML=alerts.join('');
+  }
+</script>
+</body>
+</html>
